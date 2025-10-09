@@ -4,20 +4,19 @@ import os
 
 import joblib
 import numpy as np
-import matplotlib.pyplot as plt
+# import matplotlib.pyplot as plt  # optional visualization
 
 from sklearn.svm import SVR
 from skimage import io
 from skimage.io import imsave
-from skimage.util import img_as_float, img_as_ubyte
-from skimage.segmentation import slic, mark_boundaries
+from skimage.util import img_as_ubyte
 from skimage.color import gray2rgb
 
 from constants import *
 from segment_images import segment_image
-from util import ensure_project_dirs
 
-ensure_project_dirs()
+# Chroma gain to boost predicted U/V magnitude
+CHROMA_GAIN = 2.5  # try 3.0 if still muted
 
 # Color space transforms
 RGB_FROM_YUV = np.array([
@@ -114,7 +113,8 @@ def apply_mrf(observed_u, observed_v, segments, n_segments, img, subsquares):
     return hidden_u, hidden_v
 
 def predict_image(u_svr, v_svr, path, verbose, output_file=None):
-    img, segments = segment_image(path)
+    img, segments = segment_image(path, n_segments=N_SEGMENTS)
+
     if img.ndim == 2:
         img = gray2rgb(img)
     elif img.ndim == 3 and img.shape[2] == 4:
@@ -125,8 +125,8 @@ def predict_image(u_svr, v_svr, path, verbose, output_file=None):
 
     point_count = np.zeros(n_segments, dtype=float)
     centroids = np.zeros((n_segments, 2), dtype=float)
-    H, W = segments.shape
 
+    H, W = segments.shape
     for i in range(H):
         for j in range(W):
             val = segments[i, j]
@@ -154,11 +154,12 @@ def predict_image(u_svr, v_svr, path, verbose, output_file=None):
 
     predicted_u = np.zeros(n_segments, dtype=float)
     predicted_v = np.zeros(n_segments, dtype=float)
-    u_pred = u_svr.predict(subsquares[valid_idx]) * 2.0
-    v_pred = v_svr.predict(subsquares[valid_idx]) * 2.0
-    predicted_u[valid_idx] = clampU(u_pred)
-    predicted_v[valid_idx] = clampV(v_pred)
+    u_raw = u_svr.predict(subsquares[valid_idx]) * CHROMA_GAIN
+    v_raw = v_svr.predict(subsquares[valid_idx]) * CHROMA_GAIN
+    predicted_u[valid_idx] = clampU(u_raw)
+    predicted_v[valid_idx] = clampV(v_raw)
 
+    # Apply smoother MRF; comment out to test raw SVR color
     predicted_u, predicted_v = apply_mrf(predicted_u, predicted_v, segments, n_segments, img, subsquares)
 
     yuv_colored = np.copy(yuv)
@@ -170,46 +171,35 @@ def predict_image(u_svr, v_svr, path, verbose, output_file=None):
 
     rgb = retrieveRGB(yuv_colored)
 
-    # Reporting
     error = 1000.0 * np.linalg.norm(rgb - img) / (H * W)
     if verbose:
         print(f"Norm error: {error:.4f}")
 
-    # Save grayscale and predicted into structured folders
     base = os.path.splitext(os.path.basename(path))[0]
     gray_path = os.path.join("data", "grayscale", base + "_gray.png")
     pred_path = os.path.join("data", "predicted", base + "_pred.png")
 
-    # Grayscale is the Y channel in [0,1]
+    # Save grayscale (Y channel) and predicted RGB
     y_channel = np.clip(yuv[..., 0], 0.0, 1.0).astype(np.float32)
     imsave(gray_path, img_as_ubyte(y_channel))
 
-    # Predicted RGB saved as uint8
     rgb_vis = np.clip(rgb, 0.0, 1.0).astype(np.float32)
     imsave(pred_path, img_as_ubyte(rgb_vis))
 
-    # Optional user-specified save path
     if output_file:
         imsave(output_file, img_as_ubyte(rgb_vis))
-
-    # Optional display (commented out to avoid GUI popups)
-    # fig = plt.figure(frameon=False); ax = plt.Axes(fig, [0,0,1,1]); ax.set_axis_off(); fig.add_axes(ax); ax.imshow(rgb_vis); plt.show()
 
     return error
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Test the SVR on an image.')
-    parser.add_argument('file', metavar='file_name',
-                        help='Image to be tested. If -a or -c is selected, the script will instead test on the testing set.')
-    parser.add_argument('-a', help='Specify training the different models', action='store_true')
-    parser.add_argument('-c', help='Specify training the model over different variables for ICM.', action='store_true')
-    parser.add_argument('-f', metavar='output_file', help='Output file for model', default='svr.model')
-    parser.add_argument('-s', metavar='save_location', help='Location to save the file', default='out.png')
+    parser.add_argument('file', metavar='file_name', help='Image to test.')
+    parser.add_argument('-a', help='Train different models (unused here).', action='store_true')
+    parser.add_argument('-c', help='ICM sweep (unused here).', action='store_true')
+    parser.add_argument('-f', metavar='output_file', help='Model suffix', default='svr.model')
+    parser.add_argument('-s', metavar='save_location', help='Extra save path', default='out.png')
     args = parser.parse_args()
 
-    if args.a:
-        print('Batch mode - not implemented in this script.')
-    else:
-        u_svr = joblib.load('models/u_' + args.f)
-        v_svr = joblib.load('models/v_' + args.f)
-        predict_image(u_svr, v_svr, args.file, True, args.s)
+    u_svr = joblib.load('models/u_' + args.f)
+    v_svr = joblib.load('models/v_' + args.f)
+    predict_image(u_svr, v_svr, args.file, True, args.s)

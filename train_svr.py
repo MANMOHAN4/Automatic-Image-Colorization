@@ -11,9 +11,6 @@ from skimage.util import img_as_float
 
 from constants import *
 from segment_images import segment_image
-from util import ensure_project_dirs
-
-ensure_project_dirs()
 
 YUV_FROM_RGB = np.array([
     [0.299, 0.587, 0.114],
@@ -25,7 +22,7 @@ def retrieveYUV(img):
     return np.dot(img, YUV_FROM_RGB)
 
 def generateSubsquares(path):
-    img, segments = segment_image(path)
+    img, segments = segment_image(path, n_segments=N_SEGMENTS)
     yuv = retrieveYUV(img)
     n_segments = int(segments.max()) + 1
 
@@ -54,7 +51,6 @@ def generateSubsquares(path):
     V[valid] /= point_count[valid]
 
     subsquares = np.zeros((len(valid), SQUARE_SIZE * SQUARE_SIZE), dtype=float)
-    H, W = segments.shape
     for idx, k in enumerate(valid):
         top = max(int(centroids[k, 0]), 0)
         if top + SQUARE_SIZE >= H:
@@ -72,7 +68,7 @@ def generateSubsquares(path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Train the SVR.')
     parser.add_argument('-a', help='Specify training all models.', action='store_true')
-    parser.add_argument('-t', metavar='training_set', help='The training set to be used for training', default='data/original/')
+    parser.add_argument('-t', metavar='training_set', help='Training set', default='data/original/')
     parser.add_argument('-f', metavar='output_file', help='Output file for model', default='svr.model')
     args = parser.parse_args()
     print('Training data set on files in:', args.t)
