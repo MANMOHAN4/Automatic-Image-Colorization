@@ -1,7 +1,98 @@
-data/
-*~
-*.pyc
-*.png
-.floo
-.flooignore
-models/
+Python bytecode and caches
+pycache/
+*.py[cod]
+*$py.class
+*.pyd
+*.so
+
+Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+ai_recolor_env/
+
+Build / packaging
+build/
+dist/
+downloads/
+.eggs/
+*.egg-info/
+*.egg
+wheels/
+sdist/
+develop-eggs/
+lib/
+lib64/
+parts/
+var/
+MANIFEST
+
+Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+Test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.hypothesis/
+
+Logs and temp files
+*.log
+*.tmp
+*.cache/
+.cache/
+
+IDE / editor
+.vscode/
+.idea/
+.sublime-
+*.code-workspace
+
+OS metadata
+.DS_Store
+Thumbs.db
+
+Project data and models (keep folder, ignore contents except .gitkeep)
+data/original/*
+!data/original/.gitkeep
+
+data/grayscale/*
+!data/grayscale/.gitkeep
+
+data/predicted/*
+!data/predicted/.gitkeep
+
+data/flickr/*
+!data/flickr/.gitkeep
+
+data/nps/*
+!data/nps/.gitkeep
+
+models/*
+!models/.gitkeep
+
+Segment cache files generated next to images
+*.segments
+
+Experiment outputs
+out.png
+out*.png
+
+Matplotlib / imageio caches
+.matplotlib/
+.imageio_cache/
+
+Jupyter
+.ipynb_checkpoints/
+
+MyPy / Pyre / Pytype
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
