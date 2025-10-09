@@ -96,3 +96,26 @@ MyPy / Pyre / Pytype
 .dmypy.json
 .pyre/
 .pytype/
+
+# Environment variables
+.env
+
+# Data and model files
+data/
+models/
+*.segments
+*.pyc
+*~
+*.png
+.floo
+.flooignore
+
+# Virtual environment
+ai_recolor_env/
+venv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+__pycache__/
