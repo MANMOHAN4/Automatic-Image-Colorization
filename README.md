@@ -1,5 +1,4 @@
-## Step 1: Create a Clean Environment and Modern Requirements
-
+## Create a Clean Environment and Modern Requirements
 First, let's create a new virtual environment and fix the requirements:
 
 ```bash
@@ -17,4 +16,11 @@ Install the requirements:
 
 ```bash
 pip install -r requirements.txt
+```
+
+## To perform colorization of an image :
+
+```bash
+# Colorize a grayscale image
+python test_svr.py data/grayscale/example.jpg -s out/result.png
 ```
