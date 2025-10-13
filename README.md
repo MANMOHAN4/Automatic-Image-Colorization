@@ -1,3 +1,6 @@
+## Overview 
+We have rebuilt the system on the same lines as the “Automatic Image Colorization” project and harrison8989’s Recolorizer implementation. The proposed method uses Support Vector Regression (SVR) to predict chrominance (U and V) channels from grayscale luminance data and employs a Markov Random Field (MRF) model to refine and smooth the color transitions. A custom dataset of ~100 landscape images is used for training and evaluation.
+
 ## Create a Clean Environment and Modern Requirements
 First, let's create a new virtual environment and fix the requirements:
 
