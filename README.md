@@ -21,6 +21,25 @@ Install the requirements:
 pip install -r requirements.txt
 ```
 
+## Download Dataset:
+
+```bash
+# Automatically scrape landscape images from Flickr
+python flickr_scrape.py
+```
+
+## Segment Images :
+```bash
+# Generate superpixel segmentation for all images
+python segment_images.py
+```
+
+## Train the SVR Models :
+```bash
+# Train SVR models for U and V color channels
+python train_svr.py
+```
+
 ## To perform colorization of an image :
 
 ```bash
